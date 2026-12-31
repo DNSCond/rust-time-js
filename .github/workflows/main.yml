@@ -2,7 +2,7 @@ name: Build and Deploy Rust Documentation
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 env:
-  CRATE_NAME: simple
+  CRATE_NAME: rust-time-js
 
 jobs:
   build:
@@ -38,6 +38,9 @@ jobs:
           mkdir -p dist
           cp -a target/doc/. dist/
 
+      - name: upload static files
+        run: |
+          cp github-pages/index.html dist/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v5
         with:
