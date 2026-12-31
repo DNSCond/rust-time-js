@@ -1,4 +1,4 @@
-use simple::DatetimeJS;
+use rust_time_js::DatetimeJS;
 use std::env;
 
 fn main() {

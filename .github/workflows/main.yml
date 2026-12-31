@@ -12,7 +12,7 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 env:
-  CRATE_NAME: rust-time-js
+  CRATE_NAME: rust_time_js
 
 jobs:
   build:
