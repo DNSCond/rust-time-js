@@ -1,4 +1,14 @@
-use chrono::{Utc};
+//! # rust-time-js
+//!
+//! my implementation of ecmascript Date semantics in rust
+//!
+
+#![warn(missing_docs)]
+use chrono::Utc;
+
+// "//" ordinary comment,
+// "//!" Documents the enclosing crate or module,
+// "///"Documents the item below it.
 
 const MILLISECONDS_PER_SECOND: f64 = 1_000.0;
 const SECONDS_PER_MINUTE: f64 = 60.0;
@@ -244,6 +254,7 @@ fn utc(year: f64, month: f64, day: f64, hour: f64, minute: f64, second: f64) -> 
     datetime_ms
 }
 
+/// the main class.
 #[derive(Debug, Clone, Copy)]
 pub struct DatetimeJS {
     datetime_value_ms: f64,
@@ -251,6 +262,8 @@ pub struct DatetimeJS {
 
 impl DatetimeJS {
     // this is a static method
+    /// provide arguments like you would with new Date. you must provide all except milliseconds.
+    /// UTC only.
     pub fn new(year: i32, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> Self {
         let tv = utc(
             year as f64,
@@ -265,6 +278,7 @@ impl DatetimeJS {
         }
     }
 
+    /// like Date.now
     pub fn now() -> Self {
         // get now from chrono
         Self {
@@ -272,17 +286,21 @@ impl DatetimeJS {
         }
     }
 
+    /// from milliseconds.
     pub fn from_datetime_value_ms(datetime_value_ms: i64) -> Self {
         Self {
             datetime_value_ms: datetime_value_ms as f64,
         }
     }
+
+    /// from seconds.
     pub fn from_datetime_value_s(datetime_value_s: i64) -> Self {
         Self {
             datetime_value_ms: (datetime_value_s as f64) * MILLISECONDS_PER_SECOND,
         }
     }
 
+    /// only Y m d. H i s is 0.
     pub fn from_date(year: i32, month: u8, day: u8) -> Self {
         let tv = utc(year as f64, month as f64, day as f64, 0.0, 0.0, 0.0);
         Self {
@@ -291,34 +309,43 @@ impl DatetimeJS {
     }
 
     // this is an instance method
+    /// like Date.prototype.getFullYear (getYear doesnt exist)
     pub fn get_full_year(&self) -> i32 {
         date_internals_year_from_time(self.datetime_value_ms) as i32
     }
 
+    /// get zero indexed month.
     pub fn get_month(&self) -> u8 {
-        (date_internals_month_from_time(self.datetime_value_ms) + 1.0) as u8
+        date_internals_month_from_time(self.datetime_value_ms) as u8
     }
 
+    /// get day of month.
     pub fn get_date(&self) -> u8 {
         date_internals_date_from_time(self.datetime_value_ms) as u8
     }
 
+    /// get weekday
+    /// 0 = Sun, 1 = Mon 6 = Sat
     pub fn get_day(&self) -> u8 {
         date_internals_week_day(self.datetime_value_ms) as u8
     }
 
+    /// get hours (0 to 23)
     pub fn get_hours(&self) -> u8 {
         date_internals_hour_from_time(self.datetime_value_ms) as u8
     }
 
+    /// get minutes (0 to 59)
     pub fn get_minutes(&self) -> u8 {
         date_internals_minute_from_time(self.datetime_value_ms) as u8
     }
 
+    /// get seconds (0 to 59)
     pub fn get_seconds(&self) -> u8 {
         date_internals_second_from_time(self.datetime_value_ms) as u8
     }
 
+    /// Date.prototype.toISOString
     pub fn to_string(&self) -> String {
         let y = date_internals_year_from_time(self.datetime_value_ms) as i32;
         let m = date_internals_month_from_time(self.datetime_value_ms) as u8;
@@ -337,6 +364,7 @@ impl DatetimeJS {
         )
     }
 
+    /// Date.prototype.toString
     pub fn to_js_string(&self) -> String {
         let y = date_internals_year_from_time(self.datetime_value_ms) as i32;
         let d = date_internals_date_from_time(self.datetime_value_ms) as u8;
@@ -351,6 +379,7 @@ impl DatetimeJS {
         )
     }
 
+    /// Date.prototype.toUTCString but with UTC instead of GMT
     pub fn to_js_utc_string(&self) -> String {
         let y = date_internals_year_from_time(self.datetime_value_ms) as i32;
         let d = date_internals_date_from_time(self.datetime_value_ms) as u8;
@@ -365,6 +394,22 @@ impl DatetimeJS {
         )
     }
 
+    /// Date.prototype.toUTCString but with GMT
+    pub fn to_js_gmt_string(&self) -> String {
+        let y = date_internals_year_from_time(self.datetime_value_ms) as i32;
+        let d = date_internals_date_from_time(self.datetime_value_ms) as u8;
+        let h = date_internals_hour_from_time(self.datetime_value_ms) as u8;
+        let i = date_internals_minute_from_time(self.datetime_value_ms) as u8;
+        let s = date_internals_second_from_time(self.datetime_value_ms) as u8;
+        let month = &self.get_month_full_name()[0..3];
+        let day = &self.get_day_full_name()[0..3];
+        format!(
+            "{}, {:02.0} {} {:04.0} {:02.0}:{:02.0}:{:02.0} GMT",
+            day, d, month, y, h, i, s,
+        )
+    }
+
+    /// Date.prototype.toDateString
     pub fn to_js_date_string(&self) -> String {
         let y = date_internals_year_from_time(self.datetime_value_ms) as i32;
         let d = date_internals_date_from_time(self.datetime_value_ms) as u8;
@@ -373,6 +418,7 @@ impl DatetimeJS {
         format!("{} {} {:02.0} {:04.0}", day, month, d, y)
     }
 
+    /// Date.prototype.toTimeString
     pub fn to_js_time_string(&self) -> String {
         let h = date_internals_hour_from_time(self.datetime_value_ms) as u8;
         let i = date_internals_minute_from_time(self.datetime_value_ms) as u8;
@@ -380,6 +426,7 @@ impl DatetimeJS {
         format!("{:02.0}:{:02.0}:{:02.0} GMT+0000", h, i, s)
     }
 
+    /// get the full month name
     pub fn get_month_full_name(&self) -> &str {
         match date_internals_month_from_time(self.datetime_value_ms) as i32 {
             0 => "January",
@@ -398,6 +445,7 @@ impl DatetimeJS {
         }
     }
 
+    /// get the day month name
     pub fn get_day_full_name(&self) -> &str {
         match date_internals_week_day(self.datetime_value_ms) as i32 {
             0 => "Sunday",
