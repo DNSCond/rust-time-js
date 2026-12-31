@@ -46,4 +46,6 @@ fn main() {
     println!("ISOString: {}", datetime_js.to_string());
     println!("JS_String: {}", datetime_js.to_js_string());
     println!("UTCString: {}", datetime_js.to_js_utc_string());
+    println!("DateString: {}", datetime_js.to_js_date_string());
+    println!("TimeString: {}", datetime_js.to_js_time_string());
 }
