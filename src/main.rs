@@ -1,5 +1,6 @@
-use rust_time_js::DatetimeJS;
+
 use std::env;
+use simple::DatetimeJS;
 
 fn main() {
     let args: Vec<String> = env::args().collect();

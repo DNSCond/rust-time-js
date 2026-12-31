@@ -40,7 +40,8 @@ jobs:
 
       - name: upload static files
         run: |
-          cp github-pages/index.html dist/index.html
+          printf '<!DOCTYPE html><META charset=UTF-8><meta http-equiv=refresh content="0;url=%s">' "$CRATE_NAME" > dist/index.html
+        #  cp github-pages/index.html dist/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v5
         with:
