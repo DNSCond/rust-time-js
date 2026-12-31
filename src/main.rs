@@ -244,6 +244,14 @@ fn mkdatetime(hour: f64, minute: f64, second: f64, month: f64, day: f64, year: f
     (datetime_ms / MILLISECONDS_PER_SECOND).floor()
 }
 
+fn utc(year: f64, month: f64, day: f64,hour: f64, minute: f64, second: f64,) -> f64 {
+    let datetime_ms = date_internals_time_clip(date_internals_make_date(
+        date_internals_make_day(year, month, day),
+        date_internals_make_time(hour, minute, second, 0.0),
+    ));
+    (datetime_ms / MILLISECONDS_PER_SECOND).floor()
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 7 {
