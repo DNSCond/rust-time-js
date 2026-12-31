@@ -259,7 +259,7 @@ fn main() {
             "Usage: {} <year> <zero-indexed month> <day> <hour> <minute> <second>",
             args[0]
         );
-        eprintln!("provided: {}", args.len());
+        eprintln!("provided: {}, required 7", args.len());
         return;
     }
     let y: f64 = args[1].parse().expect("Expected a year");
@@ -272,13 +272,29 @@ fn main() {
     let timestamp = mkdatetime(h, i, s, m, d, date_internals_make_full_year(y));
     let tv = timestamp * MILLISECONDS_PER_SECOND;
     println!("Unix timestamp (seconds): {timestamp}");
+    let month_name = match date_internals_month_from_time(tv) as i32 {
+        0 => "January",
+        1 => "February",
+        2 => "March",
+        3 => "April",
+        4 => "May",
+        5 => "June",
+        6 => "July",
+        7 => "August",
+        8 => "September",
+        9 => "October",
+        10 => "November",
+        11 => "December",
+        _ => unreachable!("Invalid month"),
+    };
     println!(
-        "{:04.0}-{:02.0}-{:02.0}T{:02.0}:{:02.0}:{:02.0}Z",
+        "{:04.0}-{:02.0}-{:02.0}T{:02.0}:{:02.0}:{:02.0}Z ({})",
         date_internals_year_from_time(tv),
         date_internals_month_from_time(tv) + 1.0,
         date_internals_date_from_time(tv),
         date_internals_hour_from_time(tv),
         date_internals_minute_from_time(tv),
         date_internals_second_from_time(tv),
+        month_name,
     );
 }
